@@ -38,8 +38,9 @@ model Vehicles {
   userId String
   user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  plate      String   @unique //  plate for vehicles of user
-  created_at DateTime @default(now())
+  description String
+  plate       String   @unique //  plate for vehicles of user
+  created_at  DateTime @default(now())
 
   trips   Trips[] //  trips with this vehicle
   refills Refills[] //  refills for this vehicle
