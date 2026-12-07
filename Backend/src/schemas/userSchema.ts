@@ -7,3 +7,10 @@ export const CreateUserSchema = z.object({
     password: z.string("Está faltando a senha."),
   }),
 });
+
+export const LoginUserSchema = z.object({
+  body: z.object({
+    email: z.email("Está faltando o e-mail."),
+    password: z.string("Está faltando a senha."),
+  }),
+});
