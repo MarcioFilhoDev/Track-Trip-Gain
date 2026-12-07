@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FuelType {
+  DIESEL
+  GASOLINE
+  ETHANOL
+}
+
+model Users {
+  id String @id @default(uuid())
+
+  name       String //  username
+  email      String   @unique //  email of user
+  password   String //  password
+  created_at DateTime @default(now()) //  date of registered user on application
+
+  vehicles Vehicles[] //  list of user vehicles
+  trips    Trips[] //  trips of user
+
+  @@map("users")
+}
+
+model Vehicles {
+  id String @id @default(ulid())
+
+  userId String
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plate      String   @unique //  plate for vehicles of user
+  created_at DateTime @default(now())
+
+  trips   Trips[] //  trips with this vehicle
+  refills Refills[] //  refills for this vehicle
+
+  @@map("vehicles")
+}
+
+model Trips {
+  id String @id @default(ulid())
+
+  userId String
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  vehicleId String
+  vehicle   Vehicles @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  distance      Int //  distance in kilometers
+  distancePrice Int //  price per kilometer in cents
+  weight        Int //  weight in tons
+
+  grossPrice Int //  gross price in cents
+  finalPrice Int //  final price in cents
+
+  startTripDate DateTime //  date from starts the trip
+  endTripDate   DateTime //  date from end the trip
+
+  originLatitude  Float
+  originLongitude Float
+
+  destinationLatitude  Float
+  destinationLongitude Float
+
+  discountFuel Boolean @default(false)
+
+  refills Refills[]
+
+  @@map("trips")
+}
+
+model Refills {
+  id String @id @default(ulid())
+
+  vehicleId String
+  vehicle   Vehicles @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  tripId String?
+  trip   Trips?  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  fuelUsed FuelType @default(DIESEL)
+
+  totalLiters Decimal @db.Decimal(10, 2)
+
+  fuelPrice  Int // price per liter in cents
+  finalPrice Int // total prince in cents
+
+  created_at DateTime @default(now())
+
+  @@map("refills")
+}
