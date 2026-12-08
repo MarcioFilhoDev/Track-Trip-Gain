@@ -11,6 +11,8 @@ import {
 } from "./schemas/vehiclesSchema";
 import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesCon troller";
 import { DeleteVehiclesController } from "./controllers/vehicles/DeleteVehiclesController";
+import { CreateTripSchema } from "./schemas/tripsSchema";
+import { CreateTripController } from "./controllers/trips/CreateTripController";
 
 export const router = Router();
 
@@ -49,4 +51,12 @@ router.delete(
   "/vehicles",
   isAuthenticated,
   new DeleteVehiclesController().handle,
+);
+
+//  create trip
+router.post(
+  "/trips",
+  isAuthenticated,
+  ValidateSchema(CreateTripSchema),
+  new CreateTripController().handle,
 );
