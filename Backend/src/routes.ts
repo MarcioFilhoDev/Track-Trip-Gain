@@ -10,6 +10,7 @@ import {
   EditVehiclesSchema,
 } from "./schemas/vehiclesSchema";
 import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesCon troller";
+import { DeleteVehiclesController } from "./controllers/vehicles/DeleteVehiclesController";
 
 export const router = Router();
 
@@ -41,4 +42,11 @@ router.put(
   isAuthenticated,
   ValidateSchema(EditVehiclesSchema),
   new EditVehiclesController().handle,
+);
+
+//  delete vehicles
+router.delete(
+  "/vehicles",
+  isAuthenticated,
+  new DeleteVehiclesController().handle,
 );
