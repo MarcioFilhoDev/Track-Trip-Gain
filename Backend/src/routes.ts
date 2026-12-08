@@ -5,7 +5,11 @@ import { CreateUserSchema, LoginUserSchema } from "./schemas/userSchema";
 import { LoginUserController } from "./controllers/users/LoginUserController";
 import { CreateVehiclesController } from "./controllers/vehicles/CreateVehiclesController";
 import { isAuthenticated } from "./middlewares/isAuthenticated";
-import { CreateVehiclesSchema } from "./schemas/vehiclesSchema";
+import {
+  CreateVehiclesSchema,
+  EditVehiclesSchema,
+} from "./schemas/vehiclesSchema";
+import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesCon troller";
 
 export const router = Router();
 
@@ -29,4 +33,12 @@ router.post(
   isAuthenticated,
   ValidateSchema(CreateVehiclesSchema),
   new CreateVehiclesController().handle,
+);
+
+//  edit vehicles
+router.put(
+  "/vehicles",
+  isAuthenticated,
+  ValidateSchema(EditVehiclesSchema),
+  new EditVehiclesController().handle,
 );
