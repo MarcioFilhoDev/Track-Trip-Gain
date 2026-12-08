@@ -132,10 +132,55 @@ This document describes the routes currently registered in the Track Trip Gain b
 - `tripDate`: date and time in ISO 8601 format, for example `2026-12-08T10:00:00.000Z`.
 - `discountFuel`: boolean.
 - `grossPrice`: calculated as `distance * distancePrice * weight`, in cents.
-- `finalPrice`: initially equal to `grossPrice`. Because the request does not include refills, no amount is subtracted during creation, even when `discountFuel` is `true`.
+- `finalPrice`: initially equal to `grossPrice`. If `discountFuel` is `true`, registered refills are subtracted by the create-refill endpoint.
 - The vehicle must belong to the authenticated user.
 - **Success:** `201 Created`; returns `id`, `vehicleId`, `distance`, `distancePrice`, `weight`, `grossPrice`, `finalPrice`, `tripDate`, and `discountFuel`.
 - **Known errors:** `404 Not Found` if the vehicle does not exist for the authenticated user; `400 Bad Request` if the calculated price exceeds the supported limit; `500 Internal Server Error` if the trip cannot be saved.
+
+### Register a refill for a trip
+
+`POST /trips/:tripId/refills`
+
+- **Authentication:** required.
+- **Path parameter:** `tripId` is the ID of the trip to which this refill belongs.
+- **JSON body:**
+
+```json
+{
+  "fuelUsed": "DIESEL",
+  "totalLiters": 35.5,
+  "fuelPrice": 599
+}
+```
+
+- `fuelUsed`: `DIESEL`, `GASOLINE`, or `ETHANOL`; optional and defaults to `DIESEL`.
+- `totalLiters`: number greater than zero, with up to 2 decimal places.
+- `fuelPrice`: positive integer price per liter. The database model documents this value in cents.
+- The refill's `vehicleId` is taken from the trip; do not send `vehicleId` or `tripId` in the body.
+- The current implementation calculates the refill's `finalPrice` as `totalLiters * (fuelPrice / 100)` and subtracts that value from the trip's `finalPrice`. It also sets the trip's `discountFuel` to `true`.
+- No rounding is applied to the calculated refill price, although the database stores `finalPrice` as an integer. Inputs whose calculation produces a fractional value may fail to save.
+- Saving the refill and updating the trip price are performed in one transaction.
+- **Success:** `201 Created`; returns the new refill ID:
+
+```json
+{
+  "id": "refill-id"
+}
+```
+
+- **Known errors:** `400 Bad Request` if request validation fails; `404 Not Found` if the trip does not exist or is not owned by the authenticated user; `500 Internal Server Error` if the refill or price update fails.
+
+### Delete a refill from a trip
+
+`DELETE /trips/:tripId/refills/:refillId`
+
+- **Authentication:** required.
+- **Path parameters:** `tripId` is the trip ID; `refillId` is the refill ID to remove.
+- **JSON body:** none.
+- The refill must belong to the specified trip, and the trip must belong to the authenticated user.
+- On deletion, the service adds the refill's stored `finalPrice` back to the trip's `finalPrice`. It sets `discountFuel` to `false` when no refills remain.
+- **Success:** `201 Created`; returns `{"message":"Abastecimento deletado com sucesso."}`. The response message is currently in Portuguese.
+- **Known error:** `409 Conflict` if the refill is not found or an error occurs while updating the trip or deleting the refill.
 
 ## Common error responses
 

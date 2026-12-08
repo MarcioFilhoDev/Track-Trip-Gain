@@ -13,6 +13,9 @@ import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesCon t
 import { DeleteVehiclesController } from "./controllers/vehicles/DeleteVehiclesController";
 import { CreateTripSchema } from "./schemas/tripsSchema";
 import { CreateTripController } from "./controllers/trips/CreateTripController";
+import { CreateRefillSchema } from "./schemas/refillsSchema";
+import { CreateRefillController } from "./controllers/refills/CreateRefillController";
+import { DeleteRefillController } from "./controllers/refills/DeleteRefillController";
 
 export const router = Router();
 
@@ -59,4 +62,19 @@ router.post(
   isAuthenticated,
   ValidateSchema(CreateTripSchema),
   new CreateTripController().handle,
+);
+
+//  create refill for a trip
+router.post(
+  "/trips/:tripId/refills",
+  isAuthenticated,
+  ValidateSchema(CreateRefillSchema),
+  new CreateRefillController().handle,
+);
+
+//  remove refills for a specific journey
+router.delete(
+  "/trips/:tripId/refills/:refillId",
+  isAuthenticated,
+  new DeleteRefillController().handle,
 );
