@@ -51,7 +51,7 @@ model Vehicles {
 model Trips {
   id String @id @default(ulid())
 
-  userId String
+  userId String //  repassed by bearer token
   user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   vehicleId String
@@ -64,14 +64,7 @@ model Trips {
   grossPrice Int //  gross price in cents
   finalPrice Int //  final price in cents
 
-  startTripDate DateTime //  date from starts the trip
-  endTripDate   DateTime //  date from end the trip
-
-  originLatitude  Float
-  originLongitude Float
-
-  destinationLatitude  Float
-  destinationLongitude Float
+  tripDate DateTime
 
   discountFuel Boolean @default(false)
 
