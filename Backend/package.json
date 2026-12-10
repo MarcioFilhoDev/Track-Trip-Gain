@@ -4,7 +4,9 @@
   "description": "Backend of Track Trip Gain",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts"
+    "dev": "tsx watch src/server.ts",
+    "build": "npm install && npx prisma generate && npx prisma migrate deploy && npx tsc",
+    "start": "node dist/server.js"
   },
   "keywords": [],
   "author": "",
