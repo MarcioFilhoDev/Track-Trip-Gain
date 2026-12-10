@@ -1,7 +1,11 @@
 import { Router, Request, Response } from "express";
 import { CreateUserController } from "./controllers/users/CreateUserController";
 import { ValidateSchema } from "./middlewares/validateSchema";
-import { CreateUserSchema, LoginUserSchema } from "./schemas/userSchema";
+import {
+  CreateUserSchema,
+  LoginUserSchema,
+  ResetPasswordSchema,
+} from "./schemas/userSchema";
 import { LoginUserController } from "./controllers/users/LoginUserController";
 import { CreateVehiclesController } from "./controllers/vehicles/CreateVehiclesController";
 import { isAuthenticated } from "./middlewares/isAuthenticated";
@@ -16,6 +20,7 @@ import { CreateTripController } from "./controllers/trips/CreateTripController";
 import { CreateRefillSchema } from "./schemas/refillsSchema";
 import { CreateRefillController } from "./controllers/refills/CreateRefillController";
 import { DeleteRefillController } from "./controllers/refills/DeleteRefillController";
+import { ResetPasswordController } from "./controllers/users/ResetPasswordController";
 
 export const router = Router();
 
@@ -31,6 +36,13 @@ router.post(
   "/users/login",
   ValidateSchema(LoginUserSchema),
   new LoginUserController().handle,
+);
+
+router.put(
+  "/me/resetpassword",
+  isAuthenticated,
+  ValidateSchema(ResetPasswordSchema),
+  new ResetPasswordController().handle,
 );
 
 //  create vehicles
