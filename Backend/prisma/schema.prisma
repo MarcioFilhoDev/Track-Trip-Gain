@@ -41,6 +41,7 @@ model Vehicles {
   description String
   plate       String   @unique //  plate for vehicles of user
   created_at  DateTime @default(now())
+  tripsCount  Int      @default(0)
 
   trips   Trips[] //  trips with this vehicle
   refills Refills[] //  refills for this vehicle
@@ -87,7 +88,7 @@ model Refills {
   totalLiters Decimal @db.Decimal(10, 2)
 
   fuelPrice  Int // price per liter in cents
-  finalPrice Int // total prince in cents
+  finalPrice Decimal @db.Decimal(10, 2) // final price converted to decimal
 
   created_at DateTime @default(now())
 
