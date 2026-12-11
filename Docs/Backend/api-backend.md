@@ -51,6 +51,24 @@ This document describes the routes currently registered in the Track Trip Gain b
 - **Known error:** `409 Conflict` if the email and password do not match.
 - **Note:** if the email address does not exist, the service reports this case, but the controller does not handle it specifically and responds with `500 Internal Server Error`.
 
+### Reset the authenticated user's password
+
+`PUT /me/resetpassword`
+
+- **Authentication:** required.
+- **JSON body:**
+
+```json
+{
+  "newPassword": "new-password"
+}
+```
+
+- `newPassword`: string between 6 and 20 characters.
+- The user is identified from the authentication token.
+- **Success:** `201 Created`; returns `{"message":"Senha alterada com sucesso."}`.
+- **Known errors:** `409 Conflict` if the password cannot be changed or if the new password matches the previous password.
+
 ### Create a vehicle
 
 `POST /vehicles`
@@ -70,6 +88,15 @@ This document describes the routes currently registered in the Track Trip Gain b
 - The user associated with the vehicle is identified from the token; do not send `userId`.
 - **Success:** `201 Created`; returns `id`, `plate`, and `created_at`.
 - **Known error:** `409 Conflict` if the plate is already registered.
+
+### List vehicles
+
+`GET /vehicles`
+
+- **Authentication:** required.
+- The returned vehicles belong only to the authenticated user.
+- **Success:** `200 OK`; returns a list of vehicles with `id`, `plate`, `description`, and `created_at`.
+- **Known error:** `400 Bad Request` if vehicles cannot be listed.
 
 ### Edit a vehicle
 
@@ -130,12 +157,60 @@ This document describes the routes currently registered in the Track Trip Gain b
 - `distance`, `distancePrice`, and `weight`: integers greater than or equal to 1.
 - According to the trip data model, `distance` is measured in kilometers, `distancePrice` in cents per kilometer, and `weight` in tons.
 - `tripDate`: date and time in ISO 8601 format, for example `2026-12-08T10:00:00.000Z`.
-- `discountFuel`: boolean.
+- `discountFuel`: optional boolean.
 - `grossPrice`: calculated as `distance * distancePrice * weight`, in cents.
 - `finalPrice`: initially equal to `grossPrice`. If `discountFuel` is `true`, registered refills are subtracted by the create-refill endpoint.
 - The vehicle must belong to the authenticated user.
 - **Success:** `201 Created`; returns `id`, `vehicleId`, `distance`, `distancePrice`, `weight`, `grossPrice`, `finalPrice`, `tripDate`, and `discountFuel`.
 - **Known errors:** `404 Not Found` if the vehicle does not exist for the authenticated user; `400 Bad Request` if the calculated price exceeds the supported limit; `500 Internal Server Error` if the trip cannot be saved.
+
+### Edit a trip
+
+`PUT /trips/:tripId`
+
+- **Authentication:** required.
+- **Path parameter:** `tripId` is the ID of the trip to update.
+- **JSON body:** all fields are optional:
+
+```json
+{
+  "newVehicleId": "vehicle-id",
+  "newDistance": 120,
+  "newDistancePrice": 500,
+  "newWeight": 10,
+  "newTripDate": "2026-12-08T10:00:00.000Z",
+  "newDiscountFuel": false
+}
+```
+
+- `newVehicleId`: non-empty string.
+- `newDistance`, `newDistancePrice`, and `newWeight`: numbers greater than or equal to 1.
+- `newTripDate`: date and time string.
+- `newDiscountFuel`: boolean.
+- When trip values are changed, the service recalculates `grossPrice` from distance, distance price, and weight. `finalPrice` is recalculated as `grossPrice` minus the stored final prices of all refills.
+- **Success:** `200 OK`; returns `{"message":"Viagem atualizada.","tripUpdated":{...}}`.
+- **Known errors:** `401 Unauthorized` if the trip does not belong to the authenticated user or does not exist; `500 Internal Server Error` for unexpected update failures.
+
+### List trips
+
+`GET /trips`
+
+- **Authentication:** required.
+- The returned trips belong only to the authenticated user.
+- **Success:** `200 OK`; returns a list containing trip IDs, dates, gross and final prices, vehicle details, weight, and the associated refill details.
+- **Known error:** `400 Bad Request` if trips cannot be listed.
+
+### Delete a trip
+
+`DELETE /trips/:tripId`
+
+- **Authentication:** required.
+- **Path parameter:** `tripId` is the ID of the trip to delete.
+- **JSON body:** none.
+- The trip must belong to the authenticated user.
+- Deleting a trip also removes its associated refills through the database cascade.
+- **Success:** `200 OK`; returns `{"message":"Viagem deletada."}`.
+- **Known errors:** `401 Unauthorized` if the trip does not belong to the authenticated user or cannot be deleted by the user; `500 Internal Server Error` for unexpected failures.
 
 ### Register a refill for a trip
 
