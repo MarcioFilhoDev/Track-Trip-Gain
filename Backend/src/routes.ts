@@ -15,12 +15,13 @@ import {
 } from "./schemas/vehiclesSchema";
 import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesCon troller";
 import { DeleteVehiclesController } from "./controllers/vehicles/DeleteVehiclesController";
-import { CreateTripSchema } from "./schemas/tripsSchema";
+import { CreateTripSchema, EditTripSchema } from "./schemas/tripsSchema";
 import { CreateTripController } from "./controllers/trips/CreateTripController";
 import { CreateRefillSchema } from "./schemas/refillsSchema";
 import { CreateRefillController } from "./controllers/refills/CreateRefillController";
 import { DeleteRefillController } from "./controllers/refills/DeleteRefillController";
 import { ResetPasswordController } from "./controllers/users/ResetPasswordController";
+import { EditTripController } from "./controllers/trips/EditTripController";
 
 export const router = Router();
 
@@ -74,6 +75,13 @@ router.post(
   isAuthenticated,
   ValidateSchema(CreateTripSchema),
   new CreateTripController().handle,
+);
+
+router.put(
+  "/trips/:tripId",
+  isAuthenticated,
+  ValidateSchema(EditTripSchema),
+  new EditTripController().handle,
 );
 
 //  create refill for a trip
