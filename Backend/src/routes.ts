@@ -22,6 +22,7 @@ import { CreateRefillController } from "./controllers/refills/CreateRefillContro
 import { DeleteRefillController } from "./controllers/refills/DeleteRefillController";
 import { ResetPasswordController } from "./controllers/users/ResetPasswordController";
 import { EditTripController } from "./controllers/trips/EditTripController";
+import { GetTripController } from "./controllers/trips/GetTripController";
 
 export const router = Router();
 
@@ -77,12 +78,16 @@ router.post(
   new CreateTripController().handle,
 );
 
+//  update trip
 router.put(
   "/trips/:tripId",
   isAuthenticated,
   ValidateSchema(EditTripSchema),
   new EditTripController().handle,
 );
+
+//  show list of trips
+router.get("/trips", isAuthenticated, new GetTripController().handle);
 
 //  create refill for a trip
 router.post(
