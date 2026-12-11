@@ -1,3 +1,4 @@
+import { tr } from "zod/v4/locales/index.js";
 import { prismaClient } from "../../prisma";
 
 interface GetTripsProps {
@@ -40,6 +41,7 @@ export class GetTripsService {
           tripDate: true,
           finalPrice: true,
           grossPrice: true,
+          distance: true,
           refills: {
             select: {
               id: true,
@@ -60,7 +62,29 @@ export class GetTripsService {
         },
       });
 
-      return tripsList;
+      const finalPriceCalc = tripsList.reduce(
+        (acc, currentValue) => acc + currentValue.finalPrice,
+        0,
+      );
+
+      const data = {
+        ...tripsList,
+        tripsCount: tripsList.length,
+        totalKm: tripsList.reduce((acc, value) => acc + value.distance, 0),
+        totalFuelPriceLost:
+          tripsList.reduce(
+            (acc, trip) =>
+              acc +
+              trip.refills.reduce(
+                (acc1, refill) => acc1 + Math.round(refill.finalPrice * 100),
+                0,
+              ),
+            0,
+          ) / 100,
+        finalPriceCalc,
+      };
+
+      return data;
     } catch (error) {
       console.error(error);
       throw new Error("Não foi possível listar as viagens do usuário.");

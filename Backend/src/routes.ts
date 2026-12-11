@@ -13,7 +13,7 @@ import {
   CreateVehiclesSchema,
   EditVehiclesSchema,
 } from "./schemas/vehiclesSchema";
-import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesCon troller";
+import { EditVehiclesController } from "./controllers/vehicles/EditVehiclesController";
 import { DeleteVehiclesController } from "./controllers/vehicles/DeleteVehiclesController";
 import { CreateTripSchema, EditTripSchema } from "./schemas/tripsSchema";
 import { CreateTripController } from "./controllers/trips/CreateTripController";
@@ -62,7 +62,7 @@ router.get("/vehicles", isAuthenticated, new GetVehiclesController().handle);
 
 //  edit vehicles
 router.put(
-  "/vehicles",
+  "/vehicles/:vehicleId",
   isAuthenticated,
   ValidateSchema(EditVehiclesSchema),
   new EditVehiclesController().handle,

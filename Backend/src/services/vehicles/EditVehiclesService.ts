@@ -1,21 +1,24 @@
+import id from "zod/v4/locales/id.cjs";
 import { prismaClient } from "../../prisma";
 
 interface VehicleProps {
-  description: string;
-  plate: string;
+  vehicleId: string;
+  description?: string;
+  plate?: string;
   userId: string;
 }
 
 export class EditVehiclesService {
-  async execute({ description, plate, userId }: VehicleProps) {
+  async execute({ description, plate, userId, vehicleId }: VehicleProps) {
     try {
-      const updatedVehicle = await prismaClient.vehicles.update({
+      const vehicleForUpdate = await prismaClient.vehicles.update({
         where: {
-          plate: plate,
+          id: vehicleId,
           userId: userId,
         },
         data: {
-          description: description,
+          ...(description !== undefined && { description }),
+          ...(plate !== undefined && { plate }),
         },
         select: {
           id: true,
@@ -24,7 +27,7 @@ export class EditVehiclesService {
         },
       });
 
-      return updatedVehicle;
+      return vehicleForUpdate;
     } catch (error) {
       console.error(error);
       throw new Error("Veículo não pode ser alterado.");

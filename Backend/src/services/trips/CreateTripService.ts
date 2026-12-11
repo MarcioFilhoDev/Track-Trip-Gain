@@ -41,7 +41,7 @@ export class CreateTripService {
     }
 
     try {
-      return await prismaClient.trips.create({
+      const newTrip = await prismaClient.trips.create({
         data: {
           userId,
           vehicleId: findVehicle.id,
@@ -65,6 +65,19 @@ export class CreateTripService {
           discountFuel: true,
         },
       });
+
+      await prismaClient.vehicles.update({
+        where: {
+          id: vehicleId,
+        },
+        data: {
+          tripsCount: {
+            increment: 1,
+          },
+        },
+      });
+
+      return newTrip;
     } catch (error) {
       console.error(error);
       throw new Error("Erro ao criar viagem.");

@@ -8,10 +8,24 @@ interface DeleteTripProps {
 export class DeleteTripService {
   async execute({ userId, tripId }: DeleteTripProps) {
     try {
-      await prismaClient.trips.delete({
+      const tripDeleted = await prismaClient.trips.delete({
         where: {
           id: tripId,
           userId: userId,
+        },
+        select: {
+          vehicleId: true,
+        },
+      });
+
+      await prismaClient.vehicles.update({
+        where: {
+          id: tripDeleted.vehicleId,
+        },
+        data: {
+          tripsCount: {
+            decrement: 1,
+          },
         },
       });
     } catch (error) {

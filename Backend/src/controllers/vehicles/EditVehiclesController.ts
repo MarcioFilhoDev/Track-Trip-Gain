@@ -3,6 +3,7 @@ import { EditVehiclesService } from "../../services/vehicles/EditVehiclesService
 
 export class EditVehiclesController {
   async handle(req: Request, res: Response) {
+    const { vehicleId } = req.params;
     const { plate, description } = req.body;
     const userId = req.user_id; //  repassed by bearer token
 
@@ -10,6 +11,7 @@ export class EditVehiclesController {
 
     try {
       const editVehicle = await editVehicleService.execute({
+        vehicleId: vehicleId as string,
         description: description,
         plate: plate,
         userId: userId,
