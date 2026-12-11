@@ -3,12 +3,18 @@ import { GetTripsService } from "../../services/trips/GetTripsService";
 
 export class GetTripController {
   async handle(req: Request, res: Response) {
+    const { vehicleId, startDate, endDate } = req.query;
     const userId = req.user_id;
 
     const getTripService = new GetTripsService();
 
     try {
-      const trips = await getTripService.execute(userId);
+      const trips = await getTripService.execute({
+        userId: userId,
+        endDate: endDate as string,
+        startDate: startDate as string,
+        vehicleId: vehicleId as string,
+      });
 
       res.status(200).json(trips);
     } catch (error) {
