@@ -24,6 +24,7 @@ import { ResetPasswordController } from "./controllers/users/ResetPasswordContro
 import { EditTripController } from "./controllers/trips/EditTripController";
 import { GetTripController } from "./controllers/trips/GetTripController";
 import { DeleteTripController } from "./controllers/trips/DeleteTripController";
+import { GetVehiclesController } from "./controllers/vehicles/GetVehiclesController";
 
 export const router = Router();
 
@@ -55,6 +56,9 @@ router.post(
   ValidateSchema(CreateVehiclesSchema),
   new CreateVehiclesController().handle,
 );
+
+//  visualize vehicles
+router.get("/vehicles", isAuthenticated, new GetVehiclesController().handle);
 
 //  edit vehicles
 router.put(
