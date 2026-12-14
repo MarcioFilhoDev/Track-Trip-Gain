@@ -3,15 +3,15 @@ import { DeleteVehiclesService } from "../../services/vehicles/DeleteVehiclesSer
 
 export class DeleteVehiclesController {
   async handle(req: Request, res: Response) {
-    const { plate } = req.body;
+    const { vehicleId } = req.params;
     const userId = req.user_id;
 
     const vehicleDeteleService = new DeleteVehiclesService();
 
     try {
       await vehicleDeteleService.execute({
-        plate: plate,
         userId: userId,
+        vehicleId: vehicleId as string,
       });
 
       res.status(201).json({ message: "Veículo deletado." });

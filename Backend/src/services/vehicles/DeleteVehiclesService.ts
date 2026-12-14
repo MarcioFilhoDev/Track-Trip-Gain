@@ -2,16 +2,16 @@ import { prismaClient } from "../../prisma";
 
 interface VehicleProps {
   userId: string;
-  plate: string;
+  vehicleId: string;
 }
 
 export class DeleteVehiclesService {
-  async execute({ plate, userId }: VehicleProps) {
+  async execute({ vehicleId, userId }: VehicleProps) {
     try {
       const vehicleDeleted = await prismaClient.vehicles.delete({
         where: {
+          id: vehicleId,
           userId: userId,
-          plate: plate,
         },
       });
 

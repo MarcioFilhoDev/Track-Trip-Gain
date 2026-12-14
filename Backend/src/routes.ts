@@ -70,7 +70,7 @@ router.put(
 
 //  delete vehicles
 router.delete(
-  "/vehicles",
+  "/vehicles/:vehicleId",
   isAuthenticated,
   new DeleteVehiclesController().handle,
 );
