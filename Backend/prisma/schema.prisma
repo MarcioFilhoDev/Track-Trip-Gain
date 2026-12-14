@@ -22,7 +22,8 @@ model Users {
   id String @id @default(uuid())
 
   name       String //  username
-  email      String   @unique //  email of user
+  email      String?  @unique //  email of user
+  phone      String?  @unique //  phone of user
   password   String //  password
   created_at DateTime @default(now()) //  date of registered user on application
 
