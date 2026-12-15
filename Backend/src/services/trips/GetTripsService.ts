@@ -76,7 +76,8 @@ export class GetTripsService {
             (acc, trip) =>
               acc +
               trip.refills.reduce(
-                (acc1, refill) => acc1 + Math.round(refill.finalPrice * 100),
+                (acc1, refill) =>
+                  acc1 + Math.round(Number(refill.finalPrice) * 100),
                 0,
               ),
             0,
