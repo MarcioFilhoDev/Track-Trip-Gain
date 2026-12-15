@@ -1,3 +1,4 @@
+import { Prisma } from "../../generated/prisma/client";
 import { prismaClient } from "../../prisma";
 
 interface EditTripProps {
@@ -74,7 +75,9 @@ export class EditTripService {
           id: tripId,
         },
         data: {
-          finalPrice: newGrossPrice - totalRefillDiscount,
+          finalPrice: new Prisma.Decimal(newGrossPrice)
+            .minus(totalRefillDiscount)
+            .toNumber(),
           grossPrice: newGrossPrice,
           discountFuel: newDiscountFuel
             ? newDiscountFuel
@@ -121,6 +124,11 @@ export class EditTripService {
   }
 }
 
-function calculateFinalPrice(refills: { finalPrice: number }[]): number {
-  return refills.reduce((total, refill) => total + refill.finalPrice, 0);
+function calculateFinalPrice(
+  refills: { finalPrice: Prisma.Decimal }[],
+): Prisma.Decimal {
+  return refills.reduce(
+    (total, refill) => total.plus(refill.finalPrice),
+    new Prisma.Decimal(0),
+  );
 }
