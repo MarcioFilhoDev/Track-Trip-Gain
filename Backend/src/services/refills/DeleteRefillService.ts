@@ -45,7 +45,7 @@ export class DeleteRefillService {
         },
         data: {
           finalPrice: {
-            increment: findRefill.finalPrice,
+            increment: Number(findRefill.finalPrice),
           },
           ...(Number(remainingRefillsTrip) === 0 && {
             discountFuel: false,
